@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abstimmung</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#f1f5f9;padding:24px;min-height:100vh}
+  h1{font-size:1.4rem;line-height:1.3;margin:0 0 24px}
+  button{display:block;width:100%;padding:18px;margin:0 0 12px;font-size:1.1rem;border:0;border-radius:14px;background:#3b82f6;color:#fff}
+  button:active{background:#2563eb} .msg{font-size:1.2rem;text-align:center;margin-top:30vh}
+</style></head><body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script>
+const app = document.getElementById('app');
+const q = new URLSearchParams(location.search).get('q');
+const poll = CONFIG.POLLS[q];
+const url = p => CONFIG.FIREBASE_URL.replace(/\/$/,'') + '/' + p + '.json';
+const msg = t => app.innerHTML = `<div class="msg">${t}</div>`;
+
+(async () => {
+  if (!poll) return msg('Umfrage nicht gefunden.');
+  if (!CONFIG.FIREBASE_URL) return msg('Demo-Modus: kein Server konfiguriert.');
+  let openId;
+  try { openId = await (await fetch(url('open/' + q))).json(); } catch { return msg('Keine Verbindung.'); }
+  if (!openId) return msg('Die Abstimmung ist noch nicht offen oder bereits beendet.');
+  if (localStorage.getItem('voted_' + q) == String(openId)) return msg('✅ Danke, deine Stimme zählt schon!');
+
+  app.innerHTML = `<h1></h1>`;
+  app.querySelector('h1').textContent = poll.question;
+  poll.options.forEach((o, i) => {
+    const b = document.createElement('button'); b.textContent = o;
+    b.onclick = async () => {
+      app.querySelectorAll('button').forEach(x => x.disabled = true);
+      const r = await fetch(url(`votes/${q}/${i}`), { method: 'PUT', body: JSON.stringify({ '.sv': { increment: 1 } }) });
+      if (r.ok) { localStorage.setItem('voted_' + q, String(openId)); msg('✅ Danke für deine Stimme!'); }
+      else { msg('Fehler – bitte nochmal versuchen.'); }
+    };
+    app.appendChild(b);
+  });
+})();
+</script></body></html>
