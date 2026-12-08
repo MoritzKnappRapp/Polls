@@ -15,6 +15,9 @@
  --orange:#F0A556;--orange-licht:#FEF6E7;--orange-schatten:#80512F;
  --fehler:#BA1A1A;--fehler-flaeche:#FFDAD6;--fehler-text:#93000A;
  --muted:var(--mute);
+ --rot:color-mix(in srgb,var(--fehler) 55%,var(--orange));--rot-tief:color-mix(in srgb,var(--fehler-text) 75%,var(--orange-schatten));
+ --sk0:var(--rot);--sk1:color-mix(in srgb,var(--rot) 50%,var(--orange));--sk2:var(--orange);--sk3:color-mix(in srgb,var(--orange) 40%,var(--gruen));--sk4:var(--gruen);
+ --skt0:var(--rot-tief);--skt1:var(--rot-tief);--skt2:var(--orange-schatten);--skt3:var(--gruen-tief);--skt4:var(--gruen-tief);
  --font:"Public Sans","Helvetica Neue",Helvetica,Arial,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
@@ -82,6 +85,24 @@ textarea:focus{outline:0;border-color:var(--blau-tief)}
 .err{background:var(--fehler-flaeche);border:1px solid color-mix(in srgb,var(--fehler) 35%,transparent);color:var(--fehler-text);padding:12px 14px;border-radius:4px;font-size:14px;margin-bottom:16px}
 :focus-visible{outline:2px solid var(--blau-tief);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Bewertungsfarben */
+.opt.sk{border-left:4px solid var(--c)}
+.opt.sk .k{border-color:var(--c);color:var(--ct)}
+.opt.sk.sel{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#fff)}
+.opt.sk.sel .k{background:var(--c);border-color:var(--c);color:#fff}
+.scale button.sk{border-bottom:4px solid var(--c)}
+.scale button.sk.sel{background:var(--c);border-color:var(--c);color:#fff}
+.sl.sk.set{border-color:var(--c)}
+.sl.sk.set .v{color:var(--ct)}
+.sl.sk.set input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--c) var(--p),var(--soft2) var(--p))}
+.sl.sk.set input[type=range]::-moz-range-track{background:linear-gradient(90deg,var(--c) var(--p),var(--soft2) var(--p))}
+.sl.sk.set input[type=range]::-webkit-slider-thumb{border-color:var(--c);background:var(--c)}
+.sl.sk.set input[type=range]::-moz-range-thumb{border-color:var(--c);background:var(--c)}
+/* Eigene Beiträge */
+.mine{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
+.mine[hidden]{display:none}
+.mine li{font-size:14px;line-height:1.4;padding:8px 12px;background:var(--blau-flaeche);border-left:3px solid var(--blau);border-radius:0 4px 4px 0;color:var(--ink2)}
+.sent{margin:10px 0 0;font-size:14px;color:var(--gruen-tief);font-weight:500}
 </style></head>
 <body><div class="wrap">
 <header><svg class="logo" version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="-0.6 -0.6 100.4 32.4" role="img" aria-label="Rapp AG"><path class="l0" d="M85.9,19.3c0,0,0.8,0,1.4,0c0.8,0,1.4,0.2,1.8,0.9c0.4,0.8,1.8,3.5,1.9,3.7c0.1,0.1,0,0.3-0.2,0.3s-2,0-2.1,0
@@ -130,8 +151,8 @@ const textKey = id => "vks:text:" + KEYV + ":" + id + ":" + (control.session || 
 const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const hasVoted = id => ls(voteKey(id)) === "1";
 const markVoted = id => { try { localStorage.setItem(voteKey(id), "1"); } catch (e) {} };
-const hasText = id => ls(textKey(id)) === "1";
-const markText = id => { try { localStorage.setItem(textKey(id), "1"); } catch (e) {} };
+const myTexts = id => { try { return JSON.parse(ls(textKey(id)) || "[]"); } catch (e) { return []; } };
+const addMyText = (id, t) => { const a = myTexts(id); a.push(t); try { localStorage.setItem(textKey(id), JSON.stringify(a.slice(-30))); } catch (e) {} };
 
 function setState(txt, mode) { stateEl.textContent = txt; dot.className = "dot" + (mode ? " " + mode : ""); }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -181,6 +202,11 @@ async function send(id, body, path) {
   } catch (e) { return false; }
 }
 
+/* Bewertungsfarben pro Option (nur wo es gut/schlecht gibt) */
+const SCALE = { pulse: [0, 1, 2, 3, 4], auftrag: [0, 2, 4, 4], feedback: [0, 1, 2, 3, 4] };
+const okrIdx = p => p < 40 ? 0 : p < 55 ? 1 : p < 70 ? 2 : p < 85 ? 3 : 4;
+function tint(node, k) { node.classList.add("sk"); node.style.setProperty("--c", "var(--sk" + k + ")"); node.style.setProperty("--ct", "var(--skt" + k + ")"); }
+
 /* ---------- Typ: Einfachauswahl ---------- */
 function viewSingle(id, poll) {
   app.replaceChildren(); app.append(header(poll));
@@ -188,6 +214,7 @@ function viewSingle(id, poll) {
   poll.options.forEach((o, i) => {
     const b = el("button", "opt"); b.type = "button";
     b.append(el("span", "k", String(i + 1)), el("span", "t", o));
+    if (SCALE[id] && SCALE[id][i] != null) tint(b, SCALE[id][i]);
     b.onclick = async () => {
       if (busy) return; busy = true;
       box.querySelectorAll(".opt").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
@@ -199,7 +226,7 @@ function viewSingle(id, poll) {
     box.append(b);
   });
   app.append(box);
-  if (poll.text && !hasText(id)) addFreeText(id, poll);
+  if (poll.text) addFreeText(id, poll);
 }
 
 /* ---------- Typ: Skala 1–5 ---------- */
@@ -208,7 +235,7 @@ function viewScale(id, poll) {
   const ends = el("div", "ends"); ends.append(el("span", null, poll.low || "1"), el("span", null, poll.high || "5"));
   const grid = el("div", "scale");
   for (let i = 0; i < 5; i++) {
-    const b = el("button", null, String(i + 1)); b.type = "button"; b.setAttribute("aria-label", "Bewertung " + (i + 1));
+    const b = el("button", null, String(i + 1)); b.type = "button"; b.setAttribute("aria-label", "Bewertung " + (i + 1)); tint(b, i);
     b.onclick = async () => {
       if (busy) return; busy = true;
       grid.querySelectorAll("button").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
@@ -232,7 +259,7 @@ function viewSliders(id, poll) {
     h.append(el("span", "n", name), v);
     const r = document.createElement("input");
     r.type = "range"; r.min = "0"; r.max = "100"; r.step = "5"; r.value = "50"; r.setAttribute("aria-label", name);
-    const upd = () => { touched[i] = true; vals[i] = +r.value; v.textContent = r.value + " %"; row.classList.add("set"); btn.disabled = !touched.some(Boolean); };
+    const upd = () => { touched[i] = true; vals[i] = +r.value; v.textContent = r.value + " %"; row.classList.add("set"); tint(row, okrIdx(vals[i])); row.style.setProperty("--p", r.value + "%"); btn.disabled = !touched.some(Boolean); };
     r.addEventListener("input", upd); r.addEventListener("change", upd);
     row.append(h, r); app.append(row);
   });
@@ -296,6 +323,9 @@ function viewBoard(id, poll) {
 function addFreeText(id, poll) {
   const wrap = el("div", "free");
   const lab = el("label", null, poll.textLabel || "Etwas anderes? Hier eintragen:");
+  const mine = el("ul", "mine");
+  const showMine = () => { mine.replaceChildren(...myTexts(id).map(t => el("li", null, t))); mine.hidden = !mine.children.length; };
+  showMine();
   const ta = document.createElement("textarea"); ta.id = "free-" + id; lab.htmlFor = ta.id;
   ta.placeholder = "Eigener Vorschlag …"; ta.maxLength = 180;
   const btn = el("button", "send", "Eigenen Vorschlag senden"); btn.type = "button"; btn.disabled = true;
@@ -310,17 +340,20 @@ function addFreeText(id, poll) {
     } catch (e) {}
     busy = false;
     if (ok === "closed") { closed(); return; }
-    if (ok) { markText(id); shownKey = ""; render(); }
-    else { btn.disabled = false; btn.textContent = "Eigenen Vorschlag senden"; fail(app); }
+    if (ok) {
+      addMyText(id, t); showMine(); ta.value = ""; btn.textContent = "Weiteren Vorschlag senden";
+      const ok2 = el("p", "sent", "✓ Eingegangen. Du kannst gerne noch mehr eintragen."); wrap.querySelector(".sent")?.remove(); btn.after(ok2);
+      setTimeout(() => ok2.remove(), 4000);
+    } else { btn.disabled = false; btn.textContent = "Eigenen Vorschlag senden"; fail(app); }
   };
-  wrap.append(lab, ta, btn); app.append(wrap);
+  wrap.append(lab, mine, ta, btn); app.append(wrap);
 }
 
 /* ---------- Routing ---------- */
 function render() {
   if (connErr) return;
   const id = control.active;
-  const key = id + "|" + control.session + rnd(id) + "|" + (hasVoted(id) ? "v" : "o") + (hasText(id) ? "t" : "");
+  const key = id + "|" + control.session + rnd(id) + "|" + (hasVoted(id) ? "v" : "o") + "";
   if (key === shownKey) return;
   shownKey = key;
   const poll = id && POLLS && POLLS[id];
@@ -331,8 +364,8 @@ function render() {
   }
   setState("Live", "live");
   if (hasVoted(id)) {
-    const more = poll.text && !hasText(id);
-    thanks(more ? "Deine Stimme ist gezählt. Du kannst unten noch einen eigenen Punkt ergänzen." : null);
+    const more = !!poll.text;
+    thanks(more ? "Deine Stimme ist gezählt. Unten kannst du so viele eigene Punkte ergänzen, wie du möchtest." : null);
     if (more) addFreeText(id, poll);
     return;
   }
