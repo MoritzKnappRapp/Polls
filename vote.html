@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+<meta name="referrer" content="no-referrer">
 <title>VKS · Abstimmung · Rapp AG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -64,7 +65,6 @@ textarea:focus{outline:0;border-color:var(--ink)}
 .send{width:100%;min-height:52px;padding:12px 24px;border-radius:4px;background:var(--ink);color:#fff;font-size:16px;font-weight:600;margin-top:16px;transition:background .2s,transform .12s}
 .send:active{transform:scale(.99)}
 .send[disabled]{background:var(--soft);color:var(--line2);cursor:default}
-.ghost{width:100%;min-height:48px;padding:12px 24px;border-radius:4px;border:1px solid var(--ink);color:var(--ink);font-weight:600;margin-top:20px}
 .msg{text-align:center;padding:12vh 8px 0}
 .msg.compact{padding:2vh 8px 0}
 .msg .ic{width:56px;height:56px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:700;background:var(--sand);color:#53443a}
@@ -78,7 +78,7 @@ textarea:focus{outline:0;border-color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head>
 <body><div class="wrap">
-<header><svg class="logo" aria-label="Rapp AG" version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="-0.6 -0.6 100.4 32.4" role="img" aria-label="Rapp AG"><path class="l0" d="M85.9,19.3c0,0,0.8,0,1.4,0c0.8,0,1.4,0.2,1.8,0.9c0.4,0.8,1.8,3.5,1.9,3.7c0.1,0.1,0,0.3-0.2,0.3s-2,0-2.1,0
+<header><svg class="logo" version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="-0.6 -0.6 100.4 32.4" role="img" aria-label="Rapp AG"><path class="l0" d="M85.9,19.3c0,0,0.8,0,1.4,0c0.8,0,1.4,0.2,1.8,0.9c0.4,0.8,1.8,3.5,1.9,3.7c0.1,0.1,0,0.3-0.2,0.3s-2,0-2.1,0
 	c-0.2,0-0.3-0.1-0.4-0.3C88.4,23.7,85.9,19.3,85.9,19.3z M84.9,8.8c-2,0-6.8,0-6.9,0c-0.2,0-0.3-0.1-0.3-0.3s0-1.5,0-1.7
 	s0.1-0.3,0.3-0.3c0.2,0,3.6,0,7.1,0s6,2.7,6,5.9c0,3.1-1.6,5.8-5.7,5.8c-1.6,0-3.8,0-3.9,0s-0.3-0.1-0.3-0.3s0-1.5,0-1.6
 	c0-0.2,0.1-0.3,0.3-0.3c0.2,0,2.8,0,2.8,0s-2.4-4.3-2.6-4.7c-0.3-0.5-0.5-0.6-0.9-0.6h-0.1c-0.5,0-0.7,0.3-0.7,0.6s0,12.3,0,12.5
@@ -110,15 +110,17 @@ textarea:focus{outline:0;border-color:var(--ink)}
 const FIREBASE_URL = "https://polls-4e370-default-rtdb.europe-west1.firebasedatabase.app";
 /* ============================================================ */
 const BASE = FIREBASE_URL.replace(/\/+$/, "");
-const u = p => BASE + "/" + p + ".json";
+/* Sitzungsschlüssel aus dem QR-Code/Link (#k=...). Ohne Schlüssel kein Zugriff. */
+const KEYV = (() => { const m = (location.hash || "").match(/k=([A-Za-z0-9]{8,64})/) || (location.search || "").match(/k=([A-Za-z0-9]{8,64})/); return m ? m[1] : ""; })();
+const u = p => BASE + "/live/" + KEYV + "/" + p + ".json";
 const app = document.getElementById("app");
 const dot = document.getElementById("dot");
 const stateEl = document.getElementById("state");
-let POLLS = null, control = { active: null, session: 0 }, shownKey = "", busy = false, connErr = "";
+let POLLS = null, control = { active: null, session: 0 }, shownKey = "", busy = false, connErr = "", retryT = null;
 const inc = n => ({ ".sv": { increment: n } });
 const rnd = id => (POLLS && POLLS[id] && POLLS[id].round) ? ":" + POLLS[id].round : "";
-const voteKey = id => "vks:" + id + ":" + (control.session || 0) + rnd(id);
-const textKey = id => "vks:text:" + id + ":" + (control.session || 0) + rnd(id);
+const voteKey = id => "vks:" + KEYV + ":" + id + ":" + (control.session || 0) + rnd(id);
+const textKey = id => "vks:text:" + KEYV + ":" + id + ":" + (control.session || 0) + rnd(id);
 const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const hasVoted = id => ls(voteKey(id)) === "1";
 const markVoted = id => { try { localStorage.setItem(voteKey(id), "1"); } catch (e) {} };
@@ -157,14 +159,19 @@ function fail(container) {
   container.prepend(e); window.scrollTo(0, 0);
   setTimeout(() => e.remove(), 4000);
 }
+function closed() {
+  msg("!", "Abstimmung geschlossen", "Diese Abstimmung ist nicht mehr offen. Die nächste erscheint hier automatisch.", false, true);
+  shownKey = ""; setTimeout(refreshControl, 2500);
+}
 
-/* ---------- Senden ---------- */
+/* ---------- Senden: true / false / "closed" ---------- */
 async function send(id, body, path) {
   try {
     const r = await fetch(u(path || "votes/" + id), {
       method: "PATCH", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
     });
-    return r.ok;
+    if (r.ok) return true;
+    return (r.status === 401 || r.status === 403) ? "closed" : false;
   } catch (e) { return false; }
 }
 
@@ -179,7 +186,9 @@ function viewSingle(id, poll) {
       if (busy) return; busy = true;
       box.querySelectorAll(".opt").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
       const ok = await send(id, { [i]: inc(1) }); busy = false;
-      if (ok) { markVoted(id); shownKey = ""; render(); } else { b.classList.remove("sel"); fail(app); }
+      if (ok === true) { markVoted(id); shownKey = ""; render(); }
+      else if (ok === "closed") closed();
+      else { b.classList.remove("sel"); fail(app); }
     };
     box.append(b);
   });
@@ -198,7 +207,9 @@ function viewScale(id, poll) {
       if (busy) return; busy = true;
       grid.querySelectorAll("button").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
       const ok = await send(id, { [i]: inc(1) }); busy = false;
-      if (ok) { markVoted(id); thanks(); } else { b.classList.remove("sel"); fail(app); }
+      if (ok === true) { markVoted(id); thanks(); }
+      else if (ok === "closed") closed();
+      else { b.classList.remove("sel"); fail(app); }
     };
     grid.append(b);
   }
@@ -221,13 +232,15 @@ function viewSliders(id, poll) {
   });
   btn.onclick = async () => {
     if (busy) return; busy = true; btn.disabled = true; btn.textContent = "Wird gesendet …";
-    let ok = true;
+    let ok = true, cl = false;
     for (let i = 0; i < poll.items.length; i++) {
       if (!touched[i] || sent.has(i)) continue;
       const b = Math.min(4, Math.floor(vals[i] / 20));
-      if (await send(id, { sum: inc(vals[i]), n: inc(1), ["b" + b]: inc(1) }, "votes/" + id + "/" + i)) sent.add(i); else ok = false;
+      const r = await send(id, { sum: inc(vals[i]), n: inc(1), ["b" + b]: inc(1) }, "votes/" + id + "/" + i);
+      if (r === true) sent.add(i); else { ok = false; if (r === "closed") cl = true; }
     }
     busy = false;
+    if (cl) { closed(); return; }
     if (ok) { markVoted(id); thanks(); } else { btn.disabled = false; btn.textContent = "Erneut senden"; fail(app); }
   };
   app.append(btn);
@@ -259,13 +272,15 @@ function viewBoard(id, poll) {
   });
   btn.onclick = async () => {
     if (busy) return; busy = true; btn.disabled = true; btn.textContent = "Wird gesendet …";
-    let ok = true;
+    let ok = true, cl = false;
     for (let gi = 0; gi < sel.length; gi++) {
       if (!sel[gi].size || sent.has(gi)) continue;
       const body = {}; sel[gi].forEach(ni => body[ni] = inc(1));
-      if (await send(id, body, "votes/" + id + "/" + gi)) sent.add(gi); else ok = false;
+      const r = await send(id, body, "votes/" + id + "/" + gi);
+      if (r === true) sent.add(gi); else { ok = false; if (r === "closed") cl = true; }
     }
     busy = false;
+    if (cl) { closed(); return; }
     if (ok) { markVoted(id); thanks(); } else { btn.disabled = false; btn.textContent = "Erneut senden"; fail(app); }
   };
   app.append(btn);
@@ -285,9 +300,10 @@ function addFreeText(id, poll) {
     let ok = false;
     try {
       const r = await fetch(u("texts/" + id), { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: t, at: Date.now() }) });
-      ok = r.ok;
+      ok = r.ok ? true : (r.status === 401 || r.status === 403) ? "closed" : false;
     } catch (e) {}
     busy = false;
+    if (ok === "closed") { closed(); return; }
     if (ok) { markText(id); shownKey = ""; render(); }
     else { btn.disabled = false; btn.textContent = "Eigenen Vorschlag senden"; fail(app); }
   };
@@ -302,7 +318,11 @@ function render() {
   if (key === shownKey) return;
   shownKey = key;
   const poll = id && POLLS && POLLS[id];
-  if (!poll) { setState("Verbunden", "live"); waiting(); return; }
+  if (!poll) {
+    setState("Verbunden", "live"); waiting();
+    if (id && !retryT) retryT = setTimeout(async () => { retryT = null; await loadPolls(); shownKey = ""; render(); }, 1500);
+    return;
+  }
   setState("Live", "live");
   if (hasVoted(id)) {
     const more = poll.text && !hasText(id);
@@ -365,6 +385,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
 window.addEventListener("online", refreshControl);
 (async () => {
   if (!/^https?:\/\//.test(FIREBASE_URL)) { setState("Nicht konfiguriert", "err"); msg("!", "Noch nicht eingerichtet", "In vote.html fehlt die FIREBASE_URL.", false, true); return; }
+  if (!KEYV) { setState("Kein Zugang", "err"); msg("!", "Link unvollständig", "Bitte den QR-Code oder den Link aus der Präsentation verwenden.", false, true); return; }
   await loadPolls(); await refreshControl(); startSSE();
   setInterval(() => { if (connErr) refreshControl(); }, 3000);
 })();
