@@ -117,7 +117,7 @@ const FIREBASE_URL = "https://polls-4e370-default-rtdb.europe-west1.firebasedata
 /* ============================================================ */
 const BASE = FIREBASE_URL.replace(/\/+$/, "");
 /* Sitzungsschlüssel aus dem QR-Code/Link (#k=...). Ohne Schlüssel kein Zugriff. */
-const KEYV = (() => { const m = (location.hash || "").match(/k=([A-Za-z0-9]{8,64})/) || (location.search || "").match(/k=([A-Za-z0-9]{8,64})/); return m ? m[1] : ""; })();
+const KEYV = (() => { const m = (location.hash || "").match(/k=([A-Za-z0-9]{22})(?![A-Za-z0-9])/) || (location.search || "").match(/k=([A-Za-z0-9]{22})(?![A-Za-z0-9])/); return m ? m[1] : ""; })();
 const u = p => BASE + "/live/" + KEYV + "/" + p + ".json";
 const app = document.getElementById("app");
 const dot = document.getElementById("dot");
@@ -344,6 +344,7 @@ function render() {
 }
 function showConnError(kind) {
   connErr = kind; shownKey = "";
+  if (kind === "invalid") { setState("Ungültig", "err"); msg("!", "Link ungültig oder abgelaufen", "Bitte den QR-Code oder Link aus der aktuellen Präsentation verwenden.", false, true); return; }
   if (kind === "denied") { setState("Kein Zugriff", "err"); msg("!", "Datenbank verweigert den Zugriff", "Bitte der Moderation Bescheid geben. Die Seite versucht es automatisch weiter.", false, true); }
   else { setState("Offline", "err"); msg("!", "Keine Verbindung", "Prüfe WLAN oder mobile Daten. Die Seite verbindet sich automatisch neu.", false, true); }
 }
@@ -353,16 +354,26 @@ function clearConnError() { if (connErr) { connErr = ""; shownKey = ""; } }
 async function loadPolls() {
   try { const r = await fetch(u("polls"), { cache: "no-store" }); if (r.ok) POLLS = await r.json(); } catch (e) {}
 }
+async function loadActive(id) {
+  try {
+    const r = await fetch(u("polls/" + id), { cache: "no-store" });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d) { POLLS = POLLS || {}; if (JSON.stringify(POLLS[id]) !== JSON.stringify(d)) { POLLS[id] = d; shownKey = ""; } }
+  } catch (e) {}
+}
 async function refreshControl() {
   try {
     const r = await fetch(u("control"), { cache: "no-store" });
     if (r.status === 401 || r.status === 403) { showConnError("denied"); return; }
     if (!r.ok) throw new Error("HTTP " + r.status);
-    const c = await r.json() || {};
+    const c = await r.json();
+    if (!c || !c.session) { showConnError("invalid"); return; }
     const changed = (c.active || null) !== control.active;
     control = { active: c.active || null, session: c.session || 0 };
     clearConnError();
     if (changed || (control.active && (!POLLS || !POLLS[control.active]))) await loadPolls();
+    else if (control.active) await loadActive(control.active);
     render();
   } catch (e) { showConnError("offline"); }
 }
@@ -375,6 +386,7 @@ function startSSE() {
   const apply = (ev) => {
     try {
       const d = JSON.parse(ev.data), before = control.active;
+      if (d.path === "/" && (!d.data || !d.data.session)) { showConnError("invalid"); return; }
       if (d.path === "/") control = { active: (d.data && d.data.active) || null, session: (d.data && d.data.session) || 0 };
       else if (d.path === "/active") control.active = d.data || null;
       else if (d.path === "/session") control.session = d.data || 0;
@@ -389,11 +401,12 @@ function startSSE() {
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshControl(); });
 window.addEventListener("online", refreshControl);
+window.addEventListener("hashchange", () => location.reload());
 (async () => {
   if (!/^https?:\/\//.test(FIREBASE_URL)) { setState("Nicht konfiguriert", "err"); msg("!", "Noch nicht eingerichtet", "In vote.html fehlt die FIREBASE_URL.", false, true); return; }
   if (!KEYV) { setState("Kein Zugang", "err"); msg("!", "Link unvollständig", "Bitte den QR-Code oder den Link aus der Präsentation verwenden.", false, true); return; }
   await loadPolls(); await refreshControl(); startSSE();
-  setInterval(() => { if (connErr) refreshControl(); }, 3000);
+  setInterval(() => { if (!document.hidden && !busy) refreshControl(); }, 2500);
 })();
 </script>
 </body></html>
