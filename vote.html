@@ -1,246 +1,272 @@
 <!DOCTYPE html>
-<html lang="de"><head>
+<html lang="de-CH"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f141b">
-<title>VKS · Abstimmung</title>
+<meta name="theme-color" content="#ffffff">
+<title>VKS · Abstimmung · Rapp AG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+:root{--ink:#13181f;--ink2:#272c34;--text:#191c1d;--muted:#45474b;--mute2:#75777c;--line:#E2E8F0;--line2:#c5c6cb;
+ --bg:#f8f9fa;--card:#ffffff;--soft:#F1F3F5;--sand:#f5ded0;--sand3:#a28f83;--ok:#557a5f;--bad:#a54d45;
+ --font:"Public Sans","Helvetica Neue",Helvetica,Arial,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
-body{background:#0f141b;color:#eef1f5;font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
- padding:22px 18px calc(28px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:26px}
-.dot{width:9px;height:9px;border-radius:50%;background:#3f4852;flex:none;transition:background .3s}
-.dot.live{background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.6);animation:pulse 2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
-.top small{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#79838f;font-weight:600}
-h1{font-size:25px;line-height:1.25;font-weight:600;margin:0 0 6px;letter-spacing:-.015em}
-.sub{color:#8e98a4;font-size:14px;margin:0 0 26px}
-button{font:inherit;color:inherit;border:0;background:none}
-.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:17px 18px;margin-bottom:11px;
- background:#1a212b;border:1.5px solid #272f3b;border-radius:15px;transition:transform .12s,border-color .2s,background .2s}
-.opt:active{transform:scale(.975)}
-.opt.sel{border-color:#5b9dff;background:#1d2938}
-.opt .k{flex:none;width:30px;height:30px;border-radius:9px;background:#272f3b;display:grid;place-items:center;
- font-size:14px;font-weight:700;color:#9aa5b1}
-.opt.sel .k{background:#5b9dff;color:#0f141b}
-.opt .t{font-size:16.5px;line-height:1.3}
-.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:12px}
-.scale button{aspect-ratio:1;border-radius:15px;background:#1a212b;border:1.5px solid #272f3b;
- font-size:22px;font-weight:600;transition:transform .12s,border-color .2s,background .2s}
-.scale button:active{transform:scale(.94)}
-.scale button.sel{border-color:#5b9dff;background:#5b9dff;color:#0f141b}
-.ends{display:flex;justify-content:space-between;color:#79838f;font-size:13px;margin-bottom:8px}
-.sl{background:#1a212b;border:1.5px solid #272f3b;border-radius:15px;padding:16px 18px 10px;margin-bottom:12px}
-.sl .h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
-.sl .n{font-size:16px;font-weight:500;line-height:1.25}
-.sl .v{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;color:#4b5563;flex:none}
-.sl.set{border-color:#36506f}.sl.set .v{color:#5b9dff}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:none;margin:0;display:block}
-input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:4px;background:#2e3845}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;
- background:#eef1f5;border:0;margin-top:-11.5px;box-shadow:0 2px 7px rgba(0,0,0,.45)}
-input[type=range]::-moz-range-track{height:7px;border-radius:4px;background:#2e3845}
-input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#eef1f5;border:0;box-shadow:0 2px 7px rgba(0,0,0,.45)}
-.sl.set input[type=range]::-webkit-slider-thumb{background:#5b9dff}
-.sl.set input[type=range]::-moz-range-thumb{background:#5b9dff}
-.free{margin:20px 0 4px}
-.free label{display:block;font-size:13px;color:#8e98a4;margin-bottom:9px}
-textarea{width:100%;background:#1a212b;border:1.5px solid #272f3b;border-radius:15px;color:#eef1f5;
- padding:15px 16px;font:inherit;font-size:16px;resize:none;min-height:82px}
-textarea:focus{outline:0;border-color:#5b9dff}
-.send{width:100%;padding:19px;border-radius:15px;background:#5b9dff;color:#0f141b;font-size:17px;font-weight:700;
- margin-top:18px;transition:transform .12s,opacity .2s}
-.send:active{transform:scale(.98)}
-.send[disabled]{background:#272f3b;color:#5c6672}
-.msg{text-align:center;padding:16vh 10px 0}
-.msg.compact{padding:4vh 10px 0}
-.msg .ic{font-size:46px;margin-bottom:18px;line-height:1}
-.msg h2{font-size:22px;font-weight:600;margin:0 0 10px}
-.msg p{color:#8e98a4;margin:0;font-size:15px;line-height:1.5}
-.spin{width:26px;height:26px;border:2.5px solid #2e3845;border-top-color:#5b9dff;border-radius:50%;
- margin:0 auto 20px;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
-.err{background:#2d1b1e;border:1.5px solid #5e2a30;color:#ffb3bb;padding:13px 16px;border-radius:13px;
- font-size:14px;margin-bottom:16px}
+body{background:var(--bg);color:var(--text);font:400 16px/1.5 var(--font);-webkit-font-smoothing:antialiased;
+ padding:0 16px calc(32px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0 16px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.logo{height:31px;width:auto;display:block;flex:none;overflow:visible}
+.logo .l0{fill:#fff}.logo .l1{fill:#000}
+.st{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute2);text-align:right}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--line2);flex:none}
+.dot.live{background:var(--ok);animation:pulse 1.6s infinite}.dot.err{background:var(--bad)}
+@keyframes pulse{50%{opacity:.3}}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute2);margin:0 0 10px}
+h1{font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px;color:var(--ink)}
+.sub{color:var(--muted);font-size:15px;margin:0 0 24px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;margin-bottom:8px;
+ background:var(--card);border:1px solid var(--line);border-radius:4px;transition:border-color .2s,background .2s,transform .12s}
+.opt:active{transform:scale(.985)}
+.opt.sel{border-color:var(--ink);background:var(--soft)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:2px;border:1px solid var(--line2);display:grid;place-items:center;
+ font-size:13px;font-weight:700;color:var(--mute2);font-variant-numeric:tabular-nums}
+.opt.sel .k{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt .t{font-size:16px;line-height:1.35;font-weight:500}
+.chk.sel .k::after{content:"✓";font-size:14px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
+.scale button{aspect-ratio:1;border-radius:4px;background:var(--card);border:1px solid var(--line);font-size:22px;font-weight:600;color:var(--ink);transition:.2s}
+.scale button.sel{background:var(--ink);border-color:var(--ink);color:#fff}
+.ends{display:flex;justify-content:space-between;color:var(--mute2);font-size:13px;margin-bottom:8px}
+.sl{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 16px 8px;margin-bottom:10px}
+.sl .h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+.sl .n{font-size:16px;font-weight:500;line-height:1.3}
+.sl .v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--line2);flex:none}
+.sl.set{border-color:var(--ink2)}.sl.set .v{color:var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:none;margin:0;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--line2);margin-top:-11px}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--line2)}
+.sl.set input[type=range]::-webkit-slider-thumb{border-color:var(--ink);background:var(--ink)}
+.sl.set input[type=range]::-moz-range-thumb{border-color:var(--ink);background:var(--ink)}
+.grp{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:22px}
+.gh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.gh .lbl{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.gh .gc{font-size:13px;color:var(--mute2);font-variant-numeric:tabular-nums}
+.gc.flash{color:var(--bad);font-weight:600}
+.free{margin:24px 0 4px;padding-top:18px;border-top:1px solid var(--line)}
+.free label{display:block;font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--muted);margin-bottom:8px}
+textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:4px;color:var(--text);
+ padding:12px 14px;font:inherit;font-size:16px;resize:none;min-height:84px}
+textarea:focus{outline:0;border-color:var(--ink)}
+.send{width:100%;min-height:52px;padding:12px 24px;border-radius:4px;background:var(--ink);color:#fff;font-size:16px;font-weight:600;margin-top:16px;transition:background .2s,transform .12s}
+.send:active{transform:scale(.99)}
+.send[disabled]{background:var(--soft);color:var(--line2);cursor:default}
+.ghost{width:100%;min-height:48px;padding:12px 24px;border-radius:4px;border:1px solid var(--ink);color:var(--ink);font-weight:600;margin-top:20px}
+.msg{text-align:center;padding:12vh 8px 0}
+.msg.compact{padding:2vh 8px 0}
+.msg .ic{width:56px;height:56px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:700;background:var(--sand);color:#53443a}
+.msg .ic.err{background:#f3e3e1;color:var(--bad)}
+.msg h2{font-size:22px;font-weight:600;margin:0 0 8px;color:var(--ink)}
+.msg p{color:var(--muted);margin:0;font-size:15px}
+.spin{width:24px;height:24px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;margin:0 auto 20px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{background:#f8ecea;border:1px solid #e3c1bd;color:var(--bad);padding:12px 14px;border-radius:4px;font-size:14px;margin-bottom:16px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head>
-<body>
-<div class="top"><span class="dot" id="dot"></span><small id="state">Verbinde …</small></div>
-<div id="app"><div class="msg"><div class="spin"></div><p>Verbindung wird aufgebaut.</p></div></div>
-
+<body><div class="wrap">
+<header><svg class="logo" aria-label="Rapp AG" version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="-0.6 -0.6 100.4 32.4" role="img" aria-label="Rapp AG"><path class="l0" d="M85.9,19.3c0,0,0.8,0,1.4,0c0.8,0,1.4,0.2,1.8,0.9c0.4,0.8,1.8,3.5,1.9,3.7c0.1,0.1,0,0.3-0.2,0.3s-2,0-2.1,0
+	c-0.2,0-0.3-0.1-0.4-0.3C88.4,23.7,85.9,19.3,85.9,19.3z M84.9,8.8c-2,0-6.8,0-6.9,0c-0.2,0-0.3-0.1-0.3-0.3s0-1.5,0-1.7
+	s0.1-0.3,0.3-0.3c0.2,0,3.6,0,7.1,0s6,2.7,6,5.9c0,3.1-1.6,5.8-5.7,5.8c-1.6,0-3.8,0-3.9,0s-0.3-0.1-0.3-0.3s0-1.5,0-1.6
+	c0-0.2,0.1-0.3,0.3-0.3c0.2,0,2.8,0,2.8,0s-2.4-4.3-2.6-4.7c-0.3-0.5-0.5-0.6-0.9-0.6h-0.1c-0.5,0-0.7,0.3-0.7,0.6s0,12.3,0,12.5
+	s-0.1,0.3-0.3,0.3c-0.2,0-1.6,0-1.8,0c-0.2,0-0.3-0.1-0.3-0.3s0-13.4,0-13.6c0-0.2,0.1-0.3,0.3-0.3s3.7,0,4.4,0
+	c0.8,0,1.4,0.2,1.8,0.9c0.4,0.8,2.6,4.9,2.6,4.9c0.8-0.3,1.8-1.2,1.8-3.4C88.6,10.4,87.1,8.8,84.9,8.8z"/><path class="l1" d="M23.8,10.3c-0.1-0.2-0.4-0.4-0.6-0.4c-0.2,0-1.9,0-2.1,0c-0.2,0-0.5,0.2-0.6,0.4s-6.2,13.2-6.3,13.4
+	s0,0.4,0.2,0.4s1.5,0,1.7,0s0.5-0.2,0.6-0.4s5.4-11.8,5.4-11.8l3.1,6.8c0,0-4.4,0-4.6,0c-0.2,0-0.5,0.2-0.6,0.4s-0.5,1.1-0.6,1.3
+	s0,0.4,0.2,0.4s6.6,0,6.6,0s1.2,2.7,1.3,2.9s0.4,0.4,0.6,0.4c0.2,0,1.5,0,1.7,0s0.3-0.2,0.2-0.4C30,23.6,23.8,10.6,23.8,10.3
+	L23.8,10.3z"/><path class="l1" d="M32.7,10c-0.2,0-0.4,0.2-0.4,0.4s0,13.1,0,13.3c0,0.2,0.2,0.4,0.4,0.4c0.2,0,1.3,0,1.5,0c0.2,0,0.4-0.2,0.4-0.4
+	s0-11.6,0-11.6s2.7,0,4.7,0c1.9,0,2.9,0.9,2.9,2.6c0,1.6-0.9,2.5-2.7,2.5c-1.8,0-3.1,0-3.3,0s-0.4,0.2-0.4,0.4s0,1.1,0,1.3
+	s0.2,0.4,0.4,0.4s1.9,0,3.2,0c3.3,0,5.2-1.7,5.2-4.6c0-2.7-1.9-4.7-4.8-4.7S32.9,10,32.7,10L32.7,10z"/><path class="l1" d="M9,19.2c1.5-0.2,3.4-1.8,3.4-4.5S10.5,10,7.6,10c-3,0-6.9,0-7.2,0C0.2,10,0,10.2,0,10.4s0,13.3,0,13.3
+	c0,0.2,0.2,0.4,0.4,0.4h1.5c0.2,0,0.4-0.2,0.4-0.4V12.1c0,0,2.7,0,4.7,0s3,1,3,2.5c0,1.6-0.8,2.6-2.7,2.6c-1.6,0-3.2,0-3.4,0
+	s-0.4,0.2-0.4,0.4s0,1.1,0,1.3s0.2,0.4,0.4,0.4s2.5,0,2.5,0s3,4.3,3.2,4.4C9.7,23.9,10,24,10.3,24c0.2,0,1.6,0,1.9,0
+	c0.2,0,0.3-0.2,0.2-0.3C12.1,23.6,9,19.2,9,19.2L9,19.2z"/><path class="l1" d="M47.6,10c-0.2,0-0.4,0.2-0.4,0.4s0,13.1,0,13.3c0,0.2,0.2,0.4,0.4,0.4s1.3,0,1.5,0s0.4-0.2,0.4-0.4
+	s0-11.6,0-11.6s2.7,0,4.7,0c1.9,0,2.9,0.9,2.9,2.6c0,1.6-0.9,2.5-2.7,2.5c-1.8,0-3.1,0-3.3,0c-0.2,0-0.4,0.2-0.4,0.4s0,1.1,0,1.3
+	s0.2,0.4,0.4,0.4c0.2,0,1.9,0,3.2,0c3.3,0,5.2-1.7,5.2-4.6c0-2.7-1.9-4.7-4.8-4.7C51.8,10,47.8,10,47.6,10L47.6,10z"/><path class="l1" d="M85.9,19.3c0,0,0.8,0,1.4,0c0.8,0,1.4,0.2,1.8,0.9c0.4,0.8,1.8,3.5,1.9,3.7c0.1,0.1,0,0.3-0.2,0.3s-2,0-2.1,0
+	c-0.2,0-0.3-0.1-0.4-0.3C88.4,23.7,85.9,19.3,85.9,19.3z M84.9,8.8c-2,0-6.8,0-6.9,0c-0.2,0-0.3-0.1-0.3-0.3s0-1.5,0-1.7
+	s0.1-0.3,0.3-0.3c0.2,0,3.6,0,7.1,0s6,2.7,6,5.9c0,3.1-1.6,5.8-5.7,5.8c-1.6,0-3.8,0-3.9,0s-0.3-0.1-0.3-0.3s0-1.5,0-1.6
+	c0-0.2,0.1-0.3,0.3-0.3c0.2,0,2.8,0,2.8,0s-2.4-4.3-2.6-4.7c-0.3-0.5-0.5-0.6-0.9-0.6h-0.1c-0.5,0-0.7,0.3-0.7,0.6s0,12.3,0,12.5
+	s-0.1,0.3-0.3,0.3c-0.2,0-1.6,0-1.8,0c-0.2,0-0.3-0.1-0.3-0.3s0-13.4,0-13.6c0-0.2,0.1-0.3,0.3-0.3s3.7,0,4.4,0
+	c0.8,0,1.4,0.2,1.8,0.9c0.4,0.8,2.6,4.9,2.6,4.9c0.8-0.3,1.8-1.2,1.8-3.4C88.6,10.4,87.1,8.8,84.9,8.8z M83.6,0C75,0,68,7,68,15.6
+	s7,15.6,15.6,15.6s15.6-7,15.6-15.6S92.2,0,83.6,0z"/></svg><span class="st"><span id="state">Verbinde …</span><span class="dot" id="dot"></span></span></header>
+<main id="app" aria-live="polite"><div class="msg"><div class="spin"></div><p>Verbindung wird aufgebaut.</p></div></main>
+</div>
 <script>
 "use strict";
 /* ============================================================
    EINSTELLUNGEN – nur diese Zeile anpassen
    ============================================================ */
 const FIREBASE_URL = "https://polls-4e370-default-rtdb.europe-west1.firebasedatabase.app";
-
 /* ============================================================ */
 const BASE = FIREBASE_URL.replace(/\/+$/, "");
 const u = p => BASE + "/" + p + ".json";
 const app = document.getElementById("app");
 const dot = document.getElementById("dot");
 const stateEl = document.getElementById("state");
-
-let POLLS = null;            // Definitionen aus /polls
-let control = { active: null, session: 0 };
-let shownKey = "";           // was gerade gerendert ist
-let busy = false;
-
+let POLLS = null, control = { active: null, session: 0 }, shownKey = "", busy = false, connErr = "";
 const inc = n => ({ ".sv": { increment: n } });
-const voteKey = id => "vks:" + id + ":" + (control.session || 0);
-const textKey = id => "vks:text:" + id + ":" + (control.session || 0);
-const hasVoted = id => localStorage.getItem(voteKey(id)) === "1";
+const rnd = id => (POLLS && POLLS[id] && POLLS[id].round) ? ":" + POLLS[id].round : "";
+const voteKey = id => "vks:" + id + ":" + (control.session || 0) + rnd(id);
+const textKey = id => "vks:text:" + id + ":" + (control.session || 0) + rnd(id);
+const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const hasVoted = id => ls(voteKey(id)) === "1";
 const markVoted = id => { try { localStorage.setItem(voteKey(id), "1"); } catch (e) {} };
-const hasText = id => localStorage.getItem(textKey(id)) === "1";
+const hasText = id => ls(textKey(id)) === "1";
 const markText = id => { try { localStorage.setItem(textKey(id), "1"); } catch (e) {} };
 
-function setState(txt, live) {
-  stateEl.textContent = txt;
-  dot.classList.toggle("live", !!live);
-}
+function setState(txt, mode) { stateEl.textContent = txt; dot.className = "dot" + (mode ? " " + mode : ""); }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
 /* ---------- Ansichten ---------- */
-function msg(icon, title, text, compact) {
-  app.innerHTML = '<div class="msg' + (compact ? " compact" : "") + '"><div class="ic"></div><h2></h2><p></p></div>';
-  app.querySelector(".ic").textContent = icon;
-  app.querySelector("h2").textContent = title;
-  app.querySelector("p").textContent = text || "";
+function msg(icon, title, text, compact, isErr) {
+  app.replaceChildren();
+  const m = el("div", "msg" + (compact ? " compact" : ""));
+  m.append(el("div", "ic" + (isErr ? " err" : ""), icon), el("h2", null, title), el("p", null, text || ""));
+  app.append(m);
 }
-
 function waiting() {
-  app.innerHTML = '<div class="msg"><div class="spin"></div><h2>Bereit</h2>'
-    + '<p>Lass diese Seite offen. Sobald auf der Leinwand eine Abstimmung startet, erscheint sie hier automatisch.</p></div>';
+  app.replaceChildren();
+  const m = el("div", "msg");
+  m.append(el("div", "spin"), el("h2", null, "Bereit"),
+    el("p", null, "Lass diese Seite offen. Sobald auf der Leinwand eine Abstimmung startet, erscheint sie hier automatisch."));
+  app.append(m);
 }
-
-function el(tag, cls, text) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text != null) e.textContent = text;
-  return e;
-}
-
 function header(poll) {
-  const wrap = document.createDocumentFragment();
-  wrap.append(el("h1", null, poll.question || poll.title));
-  if (poll.hint) wrap.append(el("p", "sub", poll.hint));
-  return wrap;
+  const f = document.createDocumentFragment();
+  f.append(el("p", "eyebrow", poll.title || "Abstimmung"), el("h1", null, poll.question || poll.title));
+  if (poll.hint) f.append(el("p", "sub", poll.hint));
+  else { const sp = el("div"); sp.style.height = "16px"; f.append(sp); }
+  return f;
 }
-
-/* ---------- Abstimmen ---------- */
-async function send(id, body, path) {
-  if (busy) return false;
-  busy = true;
-  try {
-    const r = await fetch(u(path || "votes/" + id), {
-      method: "PATCH", cache: "no-store",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return true;
-  } catch (e) {
-    return false;
-  } finally { busy = false; }
-}
-
 function thanks(extra) {
   msg("✓", "Danke!", extra || "Deine Stimme ist gezählt. Die nächste Abstimmung erscheint hier automatisch.", !!extra);
 }
-
 function fail(container) {
   const e = el("div", "err", "Konnte nicht gesendet werden. Bitte nochmal tippen.");
-  container.prepend(e);
+  container.prepend(e); window.scrollTo(0, 0);
   setTimeout(() => e.remove(), 4000);
+}
+
+/* ---------- Senden ---------- */
+async function send(id, body, path) {
+  try {
+    const r = await fetch(u(path || "votes/" + id), {
+      method: "PATCH", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    });
+    return r.ok;
+  } catch (e) { return false; }
 }
 
 /* ---------- Typ: Einfachauswahl ---------- */
 function viewSingle(id, poll) {
-  app.replaceChildren();
-  app.append(header(poll));
+  app.replaceChildren(); app.append(header(poll));
   const box = el("div");
   poll.options.forEach((o, i) => {
-    const b = el("button", "opt");
-    b.type = "button";
+    const b = el("button", "opt"); b.type = "button";
     b.append(el("span", "k", String(i + 1)), el("span", "t", o));
     b.onclick = async () => {
-      if (busy) return;
-      box.querySelectorAll(".opt").forEach(x => x.classList.remove("sel"));
-      b.classList.add("sel");
-      const ok = await send(id, { [i]: inc(1) });
-      if (ok) { markVoted(id); shownKey = ""; render(); }
-      else { b.classList.remove("sel"); fail(app); }
+      if (busy) return; busy = true;
+      box.querySelectorAll(".opt").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
+      const ok = await send(id, { [i]: inc(1) }); busy = false;
+      if (ok) { markVoted(id); shownKey = ""; render(); } else { b.classList.remove("sel"); fail(app); }
     };
     box.append(b);
   });
   app.append(box);
-
   if (poll.text && !hasText(id)) addFreeText(id, poll);
 }
 
 /* ---------- Typ: Skala 1–5 ---------- */
 function viewScale(id, poll) {
-  app.replaceChildren();
-  app.append(header(poll));
-  const ends = el("div", "ends");
-  ends.append(el("span", null, poll.low || "1"), el("span", null, poll.high || "5"));
-  app.append(ends);
+  app.replaceChildren(); app.append(header(poll));
+  const ends = el("div", "ends"); ends.append(el("span", null, poll.low || "1"), el("span", null, poll.high || "5"));
   const grid = el("div", "scale");
   for (let i = 0; i < 5; i++) {
-    const b = el("button", null, String(i + 1));
-    b.type = "button";
+    const b = el("button", null, String(i + 1)); b.type = "button"; b.setAttribute("aria-label", "Bewertung " + (i + 1));
     b.onclick = async () => {
-      if (busy) return;
-      grid.querySelectorAll("button").forEach(x => x.classList.remove("sel"));
-      b.classList.add("sel");
-      const ok = await send(id, { [i]: inc(1) });
-      if (ok) { markVoted(id); thanks(); }
-      else { b.classList.remove("sel"); fail(app); }
+      if (busy) return; busy = true;
+      grid.querySelectorAll("button").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
+      const ok = await send(id, { [i]: inc(1) }); busy = false;
+      if (ok) { markVoted(id); thanks(); } else { b.classList.remove("sel"); fail(app); }
     };
     grid.append(b);
   }
-  app.append(grid);
+  app.append(grid, ends);
 }
 
 /* ---------- Typ: Regler 0–100 % ---------- */
 function viewSliders(id, poll) {
-  app.replaceChildren();
-  app.append(header(poll));
-  const touched = new Array(poll.items.length).fill(false);
-  const vals = new Array(poll.items.length).fill(50);
+  app.replaceChildren(); app.append(header(poll));
+  const touched = poll.items.map(() => false), vals = poll.items.map(() => 50), sent = new Set();
+  const btn = el("button", "send", "Einschätzung senden"); btn.type = "button"; btn.disabled = true;
   poll.items.forEach((name, i) => {
-    const row = el("div", "sl");
-    const h = el("div", "h");
-    const v = el("span", "v", "–");
+    const row = el("div", "sl"), h = el("div", "h"), v = el("span", "v", "–");
     h.append(el("span", "n", name), v);
     const r = document.createElement("input");
-    r.type = "range"; r.min = "0"; r.max = "100"; r.step = "5"; r.value = "50";
-    r.setAttribute("aria-label", name);
-    const upd = () => {
-      touched[i] = true; vals[i] = +r.value;
-      v.textContent = r.value + " %";
-      row.classList.add("set");
-      btn.disabled = !touched.some(Boolean);
-    };
-    r.addEventListener("input", upd);
-    r.addEventListener("change", upd);
-    row.append(h, r);
-    app.append(row);
+    r.type = "range"; r.min = "0"; r.max = "100"; r.step = "5"; r.value = "50"; r.setAttribute("aria-label", name);
+    const upd = () => { touched[i] = true; vals[i] = +r.value; v.textContent = r.value + " %"; row.classList.add("set"); btn.disabled = !touched.some(Boolean); };
+    r.addEventListener("input", upd); r.addEventListener("change", upd);
+    row.append(h, r); app.append(row);
   });
-  const btn = el("button", "send", "Einschätzung senden");
-  btn.type = "button"; btn.disabled = true;
   btn.onclick = async () => {
-    if (busy) return;
-    btn.disabled = true; btn.textContent = "Wird gesendet …";
+    if (busy) return; busy = true; btn.disabled = true; btn.textContent = "Wird gesendet …";
     let ok = true;
     for (let i = 0; i < poll.items.length; i++) {
-      if (!touched[i]) continue;
+      if (!touched[i] || sent.has(i)) continue;
       const b = Math.min(4, Math.floor(vals[i] / 20));
-      const done = await send(id, { sum: inc(vals[i]), n: inc(1), ["b" + b]: inc(1) }, "votes/" + id + "/" + i);
-      if (!done) ok = false;
+      if (await send(id, { sum: inc(vals[i]), n: inc(1), ["b" + b]: inc(1) }, "votes/" + id + "/" + i)) sent.add(i); else ok = false;
     }
-    if (ok) { markVoted(id); thanks(); }
-    else { btn.disabled = false; btn.textContent = "Einschätzung senden"; fail(app); }
+    busy = false;
+    if (ok) { markVoted(id); thanks(); } else { btn.disabled = false; btn.textContent = "Erneut senden"; fail(app); }
+  };
+  app.append(btn);
+}
+
+/* ---------- Typ: Board (pro Bereich 1–2 Beiträge) ---------- */
+function viewBoard(id, poll) {
+  app.replaceChildren(); app.append(header(poll));
+  const max = poll.max || 2, groups = poll.groups || [], sel = groups.map(() => new Set()), sent = new Set();
+  const btn = el("button", "send", "Stimmen senden"); btn.type = "button"; btn.disabled = true;
+  groups.forEach((g, gi) => {
+    const sec = el("section", "grp"), h = el("div", "gh"), cnt = el("span", "gc", "0 / " + max);
+    h.append(el("span", "lbl", g.name), cnt); sec.append(h);
+    const items = (g.items || []).map((t, ni) => [t, ni]).filter(x => x[0]);
+    if (!items.length) sec.append(el("p", "sub", "Keine Beiträge in diesem Bereich."));
+    items.forEach(([t, ni]) => {
+      const b = el("button", "opt chk"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.append(el("span", "k", ""), el("span", "t", t));
+      b.onclick = () => {
+        const s = sel[gi];
+        if (s.has(ni)) s.delete(ni);
+        else { if (s.size >= max) { cnt.classList.add("flash"); setTimeout(() => cnt.classList.remove("flash"), 700); return; } s.add(ni); }
+        b.classList.toggle("sel", s.has(ni)); b.setAttribute("aria-pressed", String(s.has(ni)));
+        cnt.textContent = s.size + " / " + max; btn.disabled = !sel.some(x => x.size);
+      };
+      sec.append(b);
+    });
+    app.append(sec);
+  });
+  btn.onclick = async () => {
+    if (busy) return; busy = true; btn.disabled = true; btn.textContent = "Wird gesendet …";
+    let ok = true;
+    for (let gi = 0; gi < sel.length; gi++) {
+      if (!sel[gi].size || sent.has(gi)) continue;
+      const body = {}; sel[gi].forEach(ni => body[ni] = inc(1));
+      if (await send(id, body, "votes/" + id + "/" + gi)) sent.add(gi); else ok = false;
+    }
+    busy = false;
+    if (ok) { markVoted(id); thanks(); } else { btn.disabled = false; btn.textContent = "Erneut senden"; fail(app); }
   };
   app.append(btn);
 }
@@ -249,124 +275,98 @@ function viewSliders(id, poll) {
 function addFreeText(id, poll) {
   const wrap = el("div", "free");
   const lab = el("label", null, poll.textLabel || "Etwas anderes? Hier eintragen:");
-  const ta = document.createElement("textarea");
-  ta.placeholder = "Eigener Vorschlag …";
-  ta.maxLength = 180;
-  const btn = el("button", "send", "Eigenen Vorschlag senden");
-  btn.type = "button"; btn.disabled = true;
+  const ta = document.createElement("textarea"); ta.id = "free-" + id; lab.htmlFor = ta.id;
+  ta.placeholder = "Eigener Vorschlag …"; ta.maxLength = 180;
+  const btn = el("button", "send", "Eigenen Vorschlag senden"); btn.type = "button"; btn.disabled = true;
   ta.addEventListener("input", () => { btn.disabled = !ta.value.trim(); });
   btn.onclick = async () => {
-    const t = ta.value.trim();
-    if (!t || busy) return;
-    btn.disabled = true; btn.textContent = "Wird gesendet …";
-    busy = true;
+    const t = ta.value.trim(); if (!t || busy) return;
+    busy = true; btn.disabled = true; btn.textContent = "Wird gesendet …";
     let ok = false;
     try {
-      const r = await fetch(u("texts/" + id), {
-        method: "POST", cache: "no-store",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ t: t, at: Date.now() })
-      });
+      const r = await fetch(u("texts/" + id), { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: t, at: Date.now() }) });
       ok = r.ok;
-    } catch (e) { ok = false; } finally { busy = false; }
+    } catch (e) {}
+    busy = false;
     if (ok) { markText(id); shownKey = ""; render(); }
     else { btn.disabled = false; btn.textContent = "Eigenen Vorschlag senden"; fail(app); }
   };
-  wrap.append(lab, ta, btn);
-  app.append(wrap);
+  wrap.append(lab, ta, btn); app.append(wrap);
 }
 
 /* ---------- Routing ---------- */
 function render() {
+  if (connErr) return;
   const id = control.active;
-  const key = id + "|" + control.session + "|" + (hasVoted(id) ? "v" : "o") + (hasText(id) ? "t" : "");
+  const key = id + "|" + control.session + rnd(id) + "|" + (hasVoted(id) ? "v" : "o") + (hasText(id) ? "t" : "");
   if (key === shownKey) return;
   shownKey = key;
-
-  if (!id) { setState("Verbunden", true); waiting(); return; }
-  const poll = POLLS && POLLS[id];
-  if (!poll) { setState("Verbunden", true); waiting(); return; }
-
-  setState(poll.title || "Abstimmung", true);
+  const poll = id && POLLS && POLLS[id];
+  if (!poll) { setState("Verbunden", "live"); waiting(); return; }
+  setState("Live", "live");
   if (hasVoted(id)) {
-    thanks(poll.text && !hasText(id)
-      ? "Deine Stimme ist gezählt. Du kannst unten noch einen eigenen Punkt ergänzen."
-      : null);
-    if (poll.text && !hasText(id)) addFreeText(id, poll);
+    const more = poll.text && !hasText(id);
+    thanks(more ? "Deine Stimme ist gezählt. Du kannst unten noch einen eigenen Punkt ergänzen." : null);
+    if (more) addFreeText(id, poll);
     return;
   }
-
   if (poll.type === "sliders") viewSliders(id, poll);
   else if (poll.type === "scale5") viewScale(id, poll);
+  else if (poll.type === "board") viewBoard(id, poll);
   else viewSingle(id, poll);
   window.scrollTo(0, 0);
 }
+function showConnError(kind) {
+  connErr = kind; shownKey = "";
+  if (kind === "denied") { setState("Kein Zugriff", "err"); msg("!", "Datenbank verweigert den Zugriff", "Bitte der Moderation Bescheid geben. Die Seite versucht es automatisch weiter.", false, true); }
+  else { setState("Offline", "err"); msg("!", "Keine Verbindung", "Prüfe WLAN oder mobile Daten. Die Seite verbindet sich automatisch neu.", false, true); }
+}
+function clearConnError() { if (connErr) { connErr = ""; shownKey = ""; } }
 
 /* ---------- Daten laden ---------- */
-async function loadPolls(force) {
-  if (POLLS && !force) return;
-  try {
-    const r = await fetch(u("polls"), { cache: "no-store" });
-    if (r.ok) POLLS = await r.json();
-  } catch (e) {}
+async function loadPolls() {
+  try { const r = await fetch(u("polls"), { cache: "no-store" }); if (r.ok) POLLS = await r.json(); } catch (e) {}
 }
-
 async function refreshControl() {
   try {
     const r = await fetch(u("control"), { cache: "no-store" });
-    if (!r.ok) return;
-    const c = await r.json();
-    control = { active: (c && c.active) || null, session: (c && c.session) || 0 };
-    await loadPolls(control.active && (!POLLS || !POLLS[control.active]));
+    if (r.status === 401 || r.status === 403) { showConnError("denied"); return; }
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const c = await r.json() || {};
+    const changed = (c.active || null) !== control.active;
+    control = { active: c.active || null, session: c.session || 0 };
+    clearConnError();
+    if (changed || (control.active && (!POLLS || !POLLS[control.active]))) await loadPolls();
     render();
-  } catch (e) {}
+  } catch (e) { showConnError("offline"); }
 }
 
 /* ---------- Live-Verbindung (SSE mit Polling-Rückfall) ---------- */
 let es = null, pollTimer = null, sseFails = 0;
-
-function startPolling() {
-  if (pollTimer) return;
-  setState("Verbunden", true);
-  pollTimer = setInterval(refreshControl, 2000);
-}
-
+function startPolling() { if (!pollTimer) pollTimer = setInterval(refreshControl, 2000); }
 function startSSE() {
-  try {
-    es = new EventSource(u("control"));
-  } catch (e) { startPolling(); return; }
-
+  try { es = new EventSource(u("control")); } catch (e) { startPolling(); return; }
   const apply = (ev) => {
     try {
-      const d = JSON.parse(ev.data);
+      const d = JSON.parse(ev.data), before = control.active;
       if (d.path === "/") control = { active: (d.data && d.data.active) || null, session: (d.data && d.data.session) || 0 };
       else if (d.path === "/active") control.active = d.data || null;
       else if (d.path === "/session") control.session = d.data || 0;
       else { refreshControl(); return; }
-      loadPolls(control.active && (!POLLS || !POLLS[control.active])).then(render);
+      clearConnError();
+      (control.active !== before ? loadPolls() : Promise.resolve()).then(render);
     } catch (e) { refreshControl(); }
   };
-  es.addEventListener("put", apply);
-  es.addEventListener("patch", apply);
-  es.addEventListener("open", () => { sseFails = 0; setState(POLLS && POLLS[control.active] ? POLLS[control.active].title : "Verbunden", true); });
-  es.addEventListener("error", () => {
-    sseFails++;
-    if (sseFails >= 3) { try { es.close(); } catch (e) {} startPolling(); }
-  });
+  es.addEventListener("put", apply); es.addEventListener("patch", apply);
+  es.addEventListener("open", () => { sseFails = 0; });
+  es.addEventListener("error", () => { sseFails++; if (sseFails >= 3) { try { es.close(); } catch (e) {} startPolling(); refreshControl(); } });
 }
-
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshControl(); });
 window.addEventListener("online", refreshControl);
-
 (async () => {
-  if (!/^https?:\/\//.test(FIREBASE_URL)) {
-    setState("Nicht konfiguriert");
-    msg("⚙", "Noch nicht eingerichtet", "In vote.html fehlt die FIREBASE_URL.");
-    return;
-  }
-  await loadPolls(true);
-  await refreshControl();
-  startSSE();
+  if (!/^https?:\/\//.test(FIREBASE_URL)) { setState("Nicht konfiguriert", "err"); msg("!", "Noch nicht eingerichtet", "In vote.html fehlt die FIREBASE_URL.", false, true); return; }
+  await loadPolls(); await refreshControl(); startSSE();
+  setInterval(() => { if (connErr) refreshControl(); }, 3000);
 })();
 </script>
 </body></html>
